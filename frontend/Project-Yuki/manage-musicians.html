@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Gestionar Músicos - Project Yuki</title>
+  <link rel="stylesheet" href="assets/css/tron.css" />
+  <style>
+    .container {
+      max-width: 800px;
+      margin: 100px auto 50px;
+      padding: 20px;
+      background: rgba(10,14,26,0.8);
+      border-radius: 15px;
+      color: var(--neon-cyan);
+      font-family: 'Orbitron', sans-serif;
+    }
+    h1 {
+      text-align: center;
+      margin-bottom: 25px;
+      color: var(--neon-orange);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 30px;
+    }
+    th, td {
+      padding: 12px;
+      border-bottom: 1px solid var(--neon-cyan);
+      text-align: left;
+    }
+    tr:hover {
+      background: rgba(255, 107, 0, 0.1);
+    }
+    input, select {
+      width: 100%;
+      margin-bottom: 15px;
+      padding: 10px;
+      border-radius: 8px;
+      border: 2px solid var(--neon-cyan);
+      background: transparent;
+      color: white;
+      font-size: 16px;
+    }
+    button {
+      width: 100%;
+      padding: 12px;
+      background: var(--neon-orange);
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 700;
+      color: #000;
+      font-size: 16px;
+      transition: background 0.3s ease;
+    }
+    button:hover {
+      background: #ff6b00;
+      color: white;
+    }
+    .error {
+      color: var(--neon-red);
+      margin-bottom: 10px;
+    }
+    .success {
+      color: var(--neon-green);
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Gestionar Perfiles de Músicos</h1>
+    <table>
+      <thead>
+        <tr>
+          <th>Nombre</th>
+          <th>Usuario</th>
+          <th>Email</th>
+          <th>Activo</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody id="musiciansTableBody"></tbody>
+    </table>
+
+    <h2>Crear Nuevo Músico</h2>
+    <div id="message"></div>
+    <form id="musicianForm">
+      <input type="text" id="firstName" placeholder="Nombre" required />
+      <input type="text" id="lastName" placeholder="Apellido" required />
+      <input type="text" id="username" placeholder="Usuario" required />
+      <input type="email" id="email" placeholder="Email" required />
+      <input type="password" id="password" placeholder="Contraseña" required />
+      <textarea id="bio" placeholder="Biografía (opcional)" rows="3"></textarea>
+      <button type="submit">Crear Músico</button>
+    </form>
+  </div>
+
+  <script>
+    const API_URL = 'http://localhost:5000/api';
+    const userRole = localStorage.getItem('userRole');
+
+    if (userRole !== 'Manager') {
+      alert('Acceso denegado: Solo gerentes pueden acceder');
+      window.location.href = 'index.html';
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadMusicians();
+
+      document.getElementById('musicianForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        const messageDiv = document.getElementById('message');
+        messageDiv.textContent = '';
+
+        const newMusician = {
+          user_role: userRole,
+          firstName: document.getElementById('firstName').value,
+          lastName: document.getElementById('lastName').value,
+          username: document.getElementById('username').value,
+          email: document.getElementById('email').value,
+          password: document.getElementById('password').value,
+          bio: document.getElementById('bio').value
+        };
+
+        try {
+          const res = await fetch(`${API_URL}/users/create-musician`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(newMusician)
+          });
+
+          const data = await res.json();
+          if (res.ok) {
+            messageDiv.className = 'success';
+            messageDiv.textContent = '🎉 Músico creado exitosamente!';
+            loadMusicians();
+            document.getElementById('musicianForm').reset();
+          } else {
+            messageDiv.className = 'error';
+            messageDiv.textContent = data.error || 'Error desconocido';
+          }
+        } catch (err) {
+          messageDiv.className = 'error';
+          messageDiv.textContent = 'Error de conexión';
+        }
+      });
+    });
+
+    async function loadMusicians() {
+      const tbody = document.getElementById('musiciansTableBody');
+      tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;">Cargando...</td></tr>';
+
+      try {
+        const res = await fetch(`${API_URL}/users/musicians`);
+        const musicians = await res.json();
+
+        if (!res.ok) throw new Error(musicians.error || 'Error al cargar músicos');
+
+        tbody.innerHTML = '';
+        musicians.forEach(m => {
+          tbody.innerHTML += `
+            <tr>
+              <td>${m.firstName} ${m.lastName}</td>
+              <td>${m.username}</td>
+              <td>${m.email}</td>
+              <td>${m.isActive ? 'Sí' : 'No'}</td>
+              <td>
+                <!-- Se podrán agregar acciones aquí si se desea -->
+              </td>
+            </tr>
+          `;
+        });
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color: var(--neon-red);">${err.message}</td></tr>`;
+      }
+    }
+  </script>
+</body>
+</html>

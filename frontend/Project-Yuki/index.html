@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PROJECT YUKI - Login</title>
+  <link rel="stylesheet" href="assets/css/tron.css">
+</head>
+<body>
+  <!-- Grid Background -->
+  <div class="grid-background"></div>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="logo glow-cyan">PROJECT YUKI</div>
+    <ul class="nav-links">
+      <li><a href="index.html">INICIO</a></li>
+      <li><a href="register.html">REGISTRO</a></li>
+    </ul>
+  </nav>
+
+  <!-- Login Form -->
+  <div class="form-container">
+    <h1 class="form-title glow-cyan">ACCESO AL SISTEMA</h1>
+    
+    <form id="loginForm">
+      <div class="form-group">
+        <label for="username">USUARIO</label>
+        <input type="text" id="username" placeholder="Ingresa tu usuario" required>
+      </div>
+
+      <div class="form-group">
+        <label for="password">CONTRASEÑA</label>
+        <input type="password" id="password" placeholder="Ingresa tu contraseña" required>
+      </div>
+
+      <div class="error-message" id="errorMsg">
+        ⚠️ Credenciales incorrectas
+      </div>
+
+      <button type="submit" class="btn" style="width: 100%; margin-top: 20px;">
+        INICIAR SESIÓN
+      </button>
+
+      <div style="text-align: center; margin-top: 20px;">
+        <p style="color: var(--text-secondary);">¿No tienes cuenta?</p>
+        <a href="register.html" class="btn btn-orange" style="display: inline-block; margin-top: 10px; text-decoration: none;">
+          CREAR CUENTA
+        </a>
+      </div>
+    </form>
+
+    <!-- Credenciales de prueba -->
+    <div style="margin-top: 30px; padding: 20px; background: rgba(0, 243, 255, 0.05); border: 1px solid var(--neon-cyan); border-radius: 8px;">
+      <h3 style="color: var(--neon-cyan); margin-bottom: 10px; font-family: 'Orbitron', sans-serif; font-size: 14px;">🔑 CREDENCIALES DE PRUEBA</h3>
+      <div style="font-size: 13px; line-height: 1.8; color: var(--text-secondary);">
+        <strong style="color: var(--neon-orange);">MANAGER:</strong> manager / manager123<br>
+        <strong style="color: var(--neon-orange);">ADMIN:</strong> moderator / mod123<br>
+        <strong style="color: var(--neon-orange);">MÚSICO:</strong> morat / morat123<br>
+        <strong style="color: var(--neon-orange);">LISTENER:</strong> listener1 / listener123
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/js/auth.js"></script>
+</body>
+</html>

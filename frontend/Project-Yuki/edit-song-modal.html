@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Editar Canción</title>
+  <link rel="stylesheet" href="assets/css/tron.css">
+  <style>
+    .modal-container {
+      padding: 80px 40px 40px;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    .form-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 36px;
+      text-align: center;
+      color: var(--neon-cyan);
+      margin-bottom: 30px;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--text-secondary);
+      font-size: 14px;
+      text-transform: uppercase;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      padding: 12px;
+      background: rgba(0, 0, 0, 0.5);
+      border: 2px solid var(--neon-cyan);
+      border-radius: 8px;
+      color: white;
+      font-size: 16px;
+    }
+
+    .form-group textarea {
+      min-height: 120px;
+      resize: vertical;
+    }
+
+    .button-group {
+      display: flex;
+      gap: 15px;
+      margin-top: 30px;
+    }
+
+    .button-group button {
+      flex: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="grid-background"></div>
+
+  <div class="modal-container">
+    <h1 class="form-title">✏️ EDITAR CANCIÓN</h1>
+
+    <form id="editForm">
+      <div class="form-group">
+        <label>Título *</label>
+        <input type="text" id="title" required>
+      </div>
+
+      <div class="form-group">
+        <label>Género *</label>
+        <select id="genre" required>
+          <option value="Pop Rock">Pop Rock</option>
+          <option value="Salsa">Salsa</option>
+          <option value="R&B">R&B</option>
+          <option value="Pop">Pop</option>
+          <option value="Rock">Rock</option>
+          <option value="Reggaeton">Reggaeton</option>
+          <option value="Electrónica">Electrónica</option>
+          <option value="Jazz">Jazz</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Duración (segundos)</label>
+        <input type="number" id="duration">
+      </div>
+
+      <div class="form-group">
+        <label>Letras</label>
+        <textarea id="lyrics" placeholder="Escribe las letras aquí..."></textarea>
+      </div>
+
+      <div class="error-message" id="errorMsg"></div>
+      <div class="success-message" id="successMsg" style="display:none;"></div>
+
+      <div class="button-group">
+        <button type="button" class="btn btn-orange" onclick="goBack()">CANCELAR</button>
+        <button type="submit" class="btn">GUARDAR CAMBIOS</button>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    const API_URL = 'http://localhost:5000/api';
+    const userId = localStorage.getItem('userId');
+    const userRole = localStorage.getItem('userRole');
+    
+    const urlParams = new URLSearchParams(window.location.search);
+    const songId = urlParams.get('id');
+
+    if (!userId || !songId) {
+      alert('Acceso denegado');
+      window.history.back();
+    }
+
+    // Cargar datos de la canción
+    document.addEventListener('DOMContentLoaded', async () => {
+      try {
+        const response = await fetch(`${API_URL}/songs/${songId}`);
+        const song = await response.json();
+
+        if (response.ok) {
+          document.getElementById('title').value = song.title;
+          document.getElementById('genre').value = song.genre;
+          document.getElementById('duration').value = song.duration || '';
+          document.getElementById('lyrics').value = song.lyrics || '';
+        }
+      } catch (err) {
+        console.error('Error:', err);
+      }
+    });
+
+    // Enviar formulario
+    document.getElementById('editForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const errorMsg = document.getElementById('errorMsg');
+      const successMsg = document.getElementById('successMsg');
+      errorMsg.style.display = 'none';
+      successMsg.style.display = 'none';
+
+      const data = {
+        user_id: userId,
+        user_role: userRole,
+        title: document.getElementById('title').value,
+        genre: document.getElementById('genre').value,
+        duration: document.getElementById('duration').value || 0,
+        lyrics: document.getElementById('lyrics').value
+      };
+
+      try {
+        const response = await fetch(`${API_URL}/songs/${songId}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+
+        const result = await response.json();
+
+        if (response.ok) {
+          successMsg.textContent = '✅ Canción actualizada exitosamente!';
+          successMsg.style.display = 'block';
+          
+          setTimeout(() => {
+            window.history.back();
+          }, 1500);
+        } else {
+          errorMsg.textContent = result.error || 'Error al actualizar';
+          errorMsg.style.display = 'block';
+        }
+      } catch (err) {
+        errorMsg.textContent = '❌ Error de conexión';
+        errorMsg.style.display = 'block';
+      }
+    });
+
+    function goBack() {
+      window.history.back();
+    }
+  </script>
+</body>
+</html>

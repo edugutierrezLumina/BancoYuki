@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PROJECT YUKI - Reproductor</title>
+  <link rel="stylesheet" href="assets/css/tron.css">
+  <style>
+    .player-container {
+      padding: 100px 40px 40px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .player-main {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 30px;
+      margin-top: 30px;
+    }
+
+    .player-visual {
+      background: rgba(10, 14, 26, 0.8);
+      border: 2px solid var(--neon-cyan);
+      border-radius: 15px;
+      padding: 40px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .song-cover {
+      width: 300px;
+      height: 300px;
+      margin: 0 auto 30px;
+      background: linear-gradient(135deg, var(--neon-cyan), var(--neon-orange));
+      border-radius: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 120px;
+      box-shadow: 0 0 50px rgba(0, 243, 255, 0.5);
+      animation: rotate 10s linear infinite;
+    }
+
+    @keyframes rotate {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .song-cover.paused {
+      animation-play-state: paused;
+    }
+
+    .lyrics-panel {
+      background: rgba(10, 14, 26, 0.8);
+      border: 2px solid var(--neon-orange);
+      border-radius: 15px;
+      padding: 30px;
+      max-height: 600px;
+      overflow-y: auto;
+    }
+
+    .stats-bar {
+      display: flex;
+      justify-content: space-around;
+      margin: 30px 0;
+      padding: 20px;
+      background: rgba(0, 0, 0, 0.3);
+      border-radius: 10px;
+    }
+
+    .stat-item {
+      text-align: center;
+    }
+
+    .stat-value {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--neon-cyan);
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      margin-top: 5px;
+    }
+
+    @media (max-width: 968px) {
+      .player-main {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="grid-background"></div>
+
+  <nav class="navbar">
+    <div class="logo glow-cyan">PROJECT YUKI</div>
+    <ul class="nav-links">
+      <li><a href="library.html">BIBLIOTECA</a></li>
+      <li><a href="player.html">REPRODUCTOR</a></li>
+      <li><a href="#" onclick="logout()" style="color: var(--neon-red);">SALIR</a></li>
+    </ul>
+  </nav>
+
+  <div class="player-container">
+    <div style="text-align: center; margin-bottom: 20px;">
+      <a href="library.html" class="btn btn-orange" style="display: inline-block; text-decoration: none;">
+        ◀ VOLVER A LA BIBLIOTECA
+      </a>
+    </div>
+
+    <div id="playerContent">
+      <div class="loading-container">
+        <div class="loading"></div>
+        <p style="margin-top: 20px; color: var(--text-secondary);">Cargando reproductor...</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = 'http://localhost:5000/api';
+    const userId = localStorage.getItem('userId');
+    const userRole = localStorage.getItem('userRole');
+
+    if (!userId) {
+      window.location.href = 'index.html';
+    }
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const songId = urlParams.get('id');
+
+    if (!songId) {
+      alert('ID de canción no especificado');
+      window.location.href = 'library.html';
+    }
+
+    let playCountRegistered = false;
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadSongData();
+    });
+
+    async function loadSongData() {
+      const container = document.getElementById('playerContent');
+
+      try {
+        const response = await fetch(`${API_URL}/songs/${songId}?role=${userRole}&user_id=${userId}`);
+        const song = await response.json();
+
+        if (response.ok) {
+          displayPlayer(song);
+        } else {
+          container.innerHTML = `<div class="no-results">❌ Error: ${song.error || 'Canción no encontrada'}</div>`;
+        }
+      } catch (err) {
+        console.error('Error:', err);
+        container.innerHTML = `<div class="no-results">❌ Error de conexión con el servidor</div>`;
+      }
+    }
+
+    function displayPlayer(song) {
+      const container = document.getElementById('playerContent');
+
+      // VALIDAR que file_path exista
+      if (!song.file_path) {
+        container.innerHTML = `
+          <div style="text-align: center; padding: 60px 20px;">
+            <div style="font-size: 80px; margin-bottom: 20px;">🎵</div>
+            <h2 style="color: var(--neon-red); font-family: 'Orbitron', sans-serif;">
+              ⚠️ ARCHIVO NO DISPONIBLE
+            </h2>
+            <p style="color: var(--text-secondary); margin-top: 10px;">
+              Esta canción no tiene un archivo de audio asociado.<br>
+              Por favor, sube un archivo MP3 o contacta al administrador.
+            </p>
+            <a href="library.html" class="btn btn-orange" style="display: inline-block; margin-top: 20px; text-decoration: none;">
+              ◀ VOLVER A LA BIBLIOTECA
+            </a>
+          </div>
+        `;
+        return;
+      }
+
+      // Usar la URL directa del file_path
+      const audioSrc = song.file_path.startsWith('http') 
+        ? song.file_path 
+        : `http://localhost:5000/${song.file_path}`;
+
+      console.log('🎵 Canción:', song.title);
+      console.log('🎵 URL de audio:', audioSrc);
+
+      container.innerHTML = `
+        <div class="stats-bar">
+          <div class="stat-item">
+            <div class="stat-value">${song.playCount || 0}</div>
+            <div class="stat-label">Reproducciones</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-value">${formatDuration(song.duration)}</div>
+            <div class="stat-label">Duración</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-value">${song.genre || 'N/A'}</div>
+            <div class="stat-label">Género</div>
+          </div>
+        </div>
+
+        <div class="player-main">
+          <div class="player-visual">
+            <div class="song-cover" id="songCover">🎵</div>
+            
+            <div style="margin-bottom: 30px;">
+              <h2 style="font-family: 'Orbitron', sans-serif; font-size: 32px; color: var(--neon-cyan); margin-bottom: 10px;">
+                ${song.title}
+              </h2>
+              <p style="font-size: 20px; color: var(--neon-orange);">
+                🎤 ${song.artist?.name || 'Artista Desconocido'}
+              </p>
+              ${song.album ? `<p style="color: var(--text-secondary); margin-top: 10px;">💿 ${song.album.title}</p>` : ''}
+            </div>
+
+            <div style="margin: 30px 0;">
+              <audio id="audioPlayer" controls style="width: 100%; max-width: 500px; height: 54px;">
+                <source src="${audioSrc}" type="audio/mpeg">
+                <source src="${audioSrc}" type="audio/mp4">
+                Tu navegador no soporta el elemento de audio.
+              </audio>
+            </div>
+
+            <div style="text-align: center; color: var(--text-secondary); font-size: 14px; margin-top: 15px; padding: 10px; background: rgba(0, 243, 255, 0.05); border-radius: 8px;">
+              🎧 Usa los controles de audio para reproducir
+            </div>
+          </div>
+
+          <div class="lyrics-panel">
+            <h3 style="font-family: 'Orbitron', sans-serif; font-size: 24px; color: var(--neon-orange); margin-bottom: 20px; text-align: center;">
+              📜 LETRAS
+            </h3>
+            ${song.lyrics ? `
+              <div style="font-size: 16px; line-height: 2; color: var(--text-primary); white-space: pre-wrap; text-align: center;">
+                ${song.lyrics}
+              </div>
+            ` : `
+              <div style="text-align: center; color: var(--text-secondary); padding: 60px 20px;">
+                🎼 No hay letras disponibles para esta canción
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+
+      // Configurar el audio player
+      const audio = document.getElementById('audioPlayer');
+      const songCover = document.getElementById('songCover');
+
+      // Evento cuando empieza a reproducir
+      audio.addEventListener('play', () => {
+        console.log('🎵 Reproduciendo...');
+        songCover.classList.remove('paused');
+        
+        // Registrar reproducción solo la primera vez
+        if (!playCountRegistered) {
+          registerPlay();
+          playCountRegistered = true;
+        }
+      });
+
+      // Evento cuando se pausa
+      audio.addEventListener('pause', () => {
+        console.log('⏸️ Pausado');
+        songCover.classList.add('paused');
+      });
+
+      // Log para debug
+      audio.addEventListener('loadeddata', () => {
+        console.log('✅ Audio cargado correctamente');
+        console.log('Duración:', audio.duration);
+      });
+
+      audio.addEventListener('error', (e) => {
+        console.error('❌ Error al cargar audio:', e);
+        console.error('URL que falló:', audioSrc);
+        
+        // Mostrar mensaje al usuario
+        const errorMsg = document.createElement('div');
+        errorMsg.style.cssText = 'text-align: center; color: var(--neon-red); margin-top: 20px; padding: 15px; background: rgba(255, 0, 0, 0.1); border: 1px solid var(--neon-red); border-radius: 8px;';
+        errorMsg.innerHTML = `
+          ❌ <strong>Error al cargar el audio</strong><br>
+          <small style="font-size: 12px;">URL: ${audioSrc}</small><br>
+          <small>Verifica que la URL sea válida o sube un archivo MP3</small>
+        `;
+        audio.parentElement.appendChild(errorMsg);
+      });
+
+      // Intentar precargar
+      audio.load();
+    }
+
+    async function registerPlay() {
+      try {
+        await fetch(`${API_URL}/songs/${songId}/play`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ user_id: userId })
+        });
+        console.log('✅ Reproducción registrada');
+      } catch (err) {
+        console.error('Error al registrar reproducción:', err);
+      }
+    }
+
+    function formatDuration(seconds) {
+      if (!seconds || isNaN(seconds)) return '0:00';
+      const mins = Math.floor(seconds / 60);
+      const secs = seconds % 60;
+      return `${mins}:${secs.toString().padStart(2, '0')}`;
+    }
+
+    function logout() {
+      if (confirm('¿Estás seguro que deseas salir?')) {
+        localStorage.clear();
+        window.location.href = 'index.html';
+      }
+    }
+  </script>
+</body>
+</html>

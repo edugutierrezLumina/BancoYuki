@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PROJECT YUKI - Registro</title>
+  <link rel="stylesheet" href="assets/css/tron.css">
+</head>
+<body>
+  <div class="grid-background"></div>
+
+  <nav class="navbar">
+    <div class="logo glow-cyan">PROJECT YUKI</div>
+    <ul class="nav-links">
+      <li><a href="index.html">INICIO</a></li>
+      <li><a href="register.html">REGISTRO</a></li>
+    </ul>
+  </nav>
+
+  <div class="form-container">
+    <h1 class="form-title glow-orange">CREAR CUENTA</h1>
+    
+    <form id="registerForm">
+      <div class="form-group">
+        <label for="firstName">NOMBRE</label>
+        <input type="text" id="firstName" placeholder="Tu nombre" required>
+      </div>
+
+      <div class="form-group">
+        <label for="lastName">APELLIDO</label>
+        <input type="text" id="lastName" placeholder="Tu apellido" required>
+      </div>
+
+      <div class="form-group">
+        <label for="email">EMAIL</label>
+        <input type="email" id="email" placeholder="tu@email.com" required>
+      </div>
+
+      <div class="form-group">
+        <label for="username">USUARIO</label>
+        <input type="text" id="username" placeholder="Elige un nombre de usuario" required>
+      </div>
+
+      <div class="form-group">
+        <label for="password">CONTRASEÑA</label>
+        <input type="password" id="password" placeholder="Mínimo 6 caracteres" required>
+      </div>
+
+      <div class="form-group">
+        <label for="confirmPassword">CONFIRMAR CONTRASEÑA</label>
+        <input type="password" id="confirmPassword" placeholder="Repite tu contraseña" required>
+      </div>
+
+      <div class="error-message" id="errorMsg"></div>
+      <div class="success-message" id="successMsg" style="display: none;"></div>
+
+      <button type="submit" class="btn btn-orange" style="width: 100%; margin-top: 20px;">
+        CREAR CUENTA
+      </button>
+
+      <div style="text-align: center; margin-top: 20px;">
+        <p style="color: var(--text-secondary);">¿Ya tienes cuenta?</p>
+        <a href="index.html" class="btn" style="display: inline-block; margin-top: 10px; text-decoration: none;">
+          INICIAR SESIÓN
+        </a>
+      </div>
+    </form>
+
+    <div style="margin-top: 20px; padding: 15px; background: rgba(255, 107, 0, 0.05); border: 1px solid var(--neon-orange); border-radius: 8px;">
+      <p style="color: var(--text-secondary); font-size: 14px; text-align: center;">
+        ℹ️ Las nuevas cuentas se registran como <strong style="color: var(--neon-orange);">Listener</strong> por defecto
+      </p>
+    </div>
+  </div>
+
+  <script src="assets/js/auth.js"></script>
+</body>
+</html>

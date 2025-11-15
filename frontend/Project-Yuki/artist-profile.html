@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PROJECT YUKI - Perfil de Artista</title>
+  <link rel="stylesheet" href="assets/css/tron.css">
+  <style>
+    .artist-container {
+      padding: 100px 40px 40px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .artist-hero {
+      background: rgba(10, 14, 26, 0.8);
+      border: 2px solid var(--neon-orange);
+      border-radius: 20px;
+      padding: 50px;
+      margin-bottom: 40px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .artist-hero::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(255, 107, 0, 0.1), transparent);
+      animation: pulse 4s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 0.5; }
+      50% { transform: scale(1.1); opacity: 0.8; }
+    }
+
+    .artist-avatar {
+      width: 200px;
+      height: 200px;
+      background: linear-gradient(135deg, var(--neon-orange), var(--neon-cyan));
+      border-radius: 50%;
+      margin: 0 auto 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 80px;
+      box-shadow: 0 0 50px rgba(255, 107, 0, 0.7);
+      position: relative;
+    }
+
+    .artist-name {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 48px;
+      font-weight: 900;
+      color: var(--neon-orange);
+      margin-bottom: 10px;
+    }
+
+    .artist-bio {
+      font-size: 18px;
+      color: var(--text-secondary);
+      max-width: 600px;
+      margin: 0 auto 30px;
+      line-height: 1.6;
+    }
+
+    .artist-stats {
+      display: flex;
+      justify-content: center;
+      gap: 40px;
+      margin-top: 30px;
+    }
+
+    .stat-item {
+      text-align: center;
+    }
+
+    .stat-value {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--neon-cyan);
+    }
+
+    .stat-label {
+      font-size: 14px;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+    }
+
+    .songs-section {
+      background: rgba(10, 14, 26, 0.8);
+      border: 2px solid var(--neon-cyan);
+      border-radius: 15px;
+      padding: 30px;
+    }
+
+    .section-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 28px;
+      color: var(--neon-cyan);
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    .song-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 20px;
+    }
+
+    .song-card {
+      background: rgba(0, 0, 0, 0.3);
+      border: 2px solid rgba(0, 243, 255, 0.3);
+      border-radius: 12px;
+      padding: 20px;
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+
+    .song-card:hover {
+      border-color: var(--neon-orange);
+      transform: translateY(-5px);
+      box-shadow: 0 5px 20px rgba(255, 107, 0, 0.3);
+    }
+
+    .song-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--neon-cyan);
+      margin-bottom: 8px;
+    }
+
+    .song-meta {
+      font-size: 14px;
+      color: var(--text-secondary);
+      margin-bottom: 15px;
+    }
+
+    .play-btn {
+      width: 100%;
+      padding: 10px;
+      background: transparent;
+      border: 2px solid var(--neon-cyan);
+      color: var(--neon-cyan);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .play-btn:hover {
+      background: var(--neon-cyan);
+      color: var(--dark-bg);
+    }
+  </style>
+</head>
+<body>
+  <div class="grid-background"></div>
+
+  <nav class="navbar">
+    <div class="logo glow-orange">PROJECT YUKI</div>
+    <ul class="nav-links">
+      <li><a href="library.html">BIBLIOTECA</a></li>
+      <li><a href="#" onclick="goBack()">VOLVER</a></li>
+    </ul>
+  </nav>
+
+  <div class="artist-container">
+    <div class="artist-hero" id="artistHero">
+      <div class="artist-avatar">🎤</div>
+      <h1 class="artist-name" id="artistName">Cargando...</h1>
+      <p class="artist-bio" id="artistBio">Cargando biografía...</p>
+      
+      <div class="artist-stats">
+        <div class="stat-item">
+          <div class="stat-value" id="totalSongs">0</div>
+          <div class="stat-label">Canciones</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value" id="totalPlays">0</div>
+          <div class="stat-label">Reproducciones</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value" id="totalAlbums">0</div>
+          <div class="stat-label">Álbumes</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="songs-section">
+      <h2 class="section-title">🎵 CANCIONES DEL ARTISTA</h2>
+      <div class="song-grid" id="songsGrid">
+        <p style="text-align: center; color: var(--text-secondary); grid-column: 1/-1;">Cargando canciones...</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = 'http://localhost:5000/api';
+    const urlParams = new URLSearchParams(window.location.search);
+    const artistId = urlParams.get('id');
+
+    if (!artistId) {
+      alert('ID de artista no especificado');
+      window.location.href = 'library.html';
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadArtistProfile();
+    });
+
+    async function loadArtistProfile() {
+      try {
+        // Cargar todas las canciones
+        const songsRes = await fetch(`${API_URL}/songs/?role=Listener`);
+        const allSongs = await songsRes.json();
+        
+        // Filtrar canciones del artista
+        const artistSongs = allSongs.filter(song => song.artist.id == artistId);
+        
+        if (artistSongs.length === 0) {
+          alert('Artista no encontrado o sin canciones');
+          window.location.href = 'library.html';
+          return;
+        }
+
+        // Obtener info del artista desde la primera canción
+        const artist = artistSongs[0].artist;
+        
+        // Actualizar perfil
+        document.getElementById('artistName').textContent = artist.name;
+        document.getElementById('artistBio').textContent = getBioForArtist(artist.username);
+        
+        // Calcular estadísticas
+        const totalPlays = artistSongs.reduce((sum, song) => sum + (song.playCount || 0), 0);
+        const albums = [...new Set(artistSongs.filter(s => s.album).map(s => s.album.id))];
+        
+        document.getElementById('totalSongs').textContent = artistSongs.length;
+        document.getElementById('totalPlays').textContent = totalPlays;
+        document.getElementById('totalAlbums').textContent = albums.length;
+        
+        // Mostrar canciones
+        const songsGrid = document.getElementById('songsGrid');
+        songsGrid.innerHTML = '';
+        
+        artistSongs.forEach(song => {
+          songsGrid.innerHTML += `
+            <div class="song-card">
+              <div class="song-title">${song.title}</div>
+              <div class="song-meta">
+                ${song.genre} • ${song.playCount || 0} plays
+                ${song.album ? `<br>💿 ${song.album.title}` : ''}
+              </div>
+              <button class="play-btn" onclick="playSong(${song.id})">▶ Reproducir</button>
+            </div>
+          `;
+        });
+
+      } catch (err) {
+        console.error('Error:', err);
+        alert('Error al cargar el perfil del artista');
+      }
+    }
+
+    function getBioForArtist(username) {
+      const bios = {
+        'morat': 'Banda colombiana de pop rock conocida por sus melodías emotivas y letras profundas.',
+        'gruponiche': 'Legendaria orquesta de salsa colombiana con décadas de trayectoria musical.',
+        'joji': 'Artista japonés-australiano que mezcla R&B, lo-fi y elementos experimentales.',
+        'sabrinacarpenter': 'Cantante y actriz estadounidense de pop con una carrera versátil en entretenimiento.'
+      };
+      return bios[username] || 'Artista musical profesional';
+    }
+
+    function playSong(songId) {
+      window.location.href = `player.html?id=${songId}`;
+    }
+
+    function goBack() {
+      window.history.back();
+    }
+  </script>
+</body>
+</html>

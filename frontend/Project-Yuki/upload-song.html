@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PROJECT YUKI - Subir Canción</title>
+  <link rel="stylesheet" href="assets/css/tron.css">
+</head>
+<body>
+  <div class="grid-background"></div>
+
+  <nav class="navbar">
+    <div class="logo glow-orange">PROJECT YUKI</div>
+    <ul class="nav-links">
+      <li><a href="musician.html">MI PANEL</a></li>
+      <li><a href="library.html">BIBLIOTECA</a></li>
+    </ul>
+  </nav>
+
+  <div class="form-container">
+    <h1 class="form-title">🎵 SUBIR CANCIÓN</h1>
+    
+    <form id="uploadForm" enctype="multipart/form-data">
+      <div class="form-group">
+        <label for="title">Título de la Canción *</label>
+        <input type="text" id="title" name="title" required>
+      </div>
+
+      <div class="form-group">
+        <label for="genre">Género *</label>
+        <select id="genre" name="genre" required>
+          <option value="Pop Rock">Pop Rock</option>
+          <option value="Salsa">Salsa</option>
+          <option value="R&B">R&B</option>
+          <option value="Pop">Pop</option>
+          <option value="Rock">Rock</option>
+          <option value="Reggaeton">Reggaeton</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="duration">Duración (segundos)</label>
+        <input type="number" id="duration" name="duration" placeholder="Ej: 210">
+      </div>
+
+      <div class="form-group">
+        <label for="lyrics">Letras (Opcional)</label>
+        <textarea id="lyrics" name="lyrics" rows="6" placeholder="Escribe las letras aquí..."></textarea>
+      </div>
+
+      <div class="form-group">
+        <label for="file">Archivo de Audio (MP3) *</label>
+        <input type="file" id="file" name="file" accept=".mp3,.mp4,.wav" required>
+      </div>
+
+      <div class="error-message" id="errorMsg"></div>
+      <div class="success-message" id="successMsg" style="display:none;"></div>
+
+      <button type="submit" class="btn btn-orange" style="width: 100%; margin-top: 20px;">
+        SUBIR CANCIÓN
+      </button>
+    </form>
+  </div>
+
+  <script>
+    const API_URL = 'http://localhost:5000/api';
+    const userId = localStorage.getItem('userId');
+    const userRole = localStorage.getItem('userRole');
+
+    if (!userId || (userRole !== 'Musician' && userRole !== 'Manager')) {
+      alert('Acceso denegado');
+      window.location.href = 'index.html';
+    }
+
+    document.getElementById('uploadForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const errorMsg = document.getElementById('errorMsg');
+      const successMsg = document.getElementById('successMsg');
+      errorMsg.style.display = 'none';
+      successMsg.style.display = 'none';
+
+      const formData = new FormData();
+      formData.append('title', document.getElementById('title').value);
+      formData.append('genre', document.getElementById('genre').value);
+      formData.append('duration', document.getElementById('duration').value || 0);
+      formData.append('lyrics', document.getElementById('lyrics').value);
+      formData.append('artist_id', userId);
+      formData.append('file', document.getElementById('file').files[0]);
+
+      try {
+        const response = await fetch(`${API_URL}/upload/song`, {
+          method: 'POST',
+          body: formData
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+          successMsg.textContent = '✅ Canción subida exitosamente!';
+          successMsg.style.display = 'block';
+          
+          setTimeout(() => {
+            window.location.href = userRole === 'Musician' ? 'musician.html' : 'admin.html';
+          }, 2000);
+        } else {
+          errorMsg.textContent = data.error || 'Error al subir la canción';
+          errorMsg.style.display = 'block';
+        }
+      } catch (err) {
+        console.error('Error:', err);
+        errorMsg.textContent = '❌ Error de conexión';
+        errorMsg.style.display = 'block';
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PROJECT YUKI - Panel Moderador</title>
+  <link rel="stylesheet" href="assets/css/tron.css">
+  <style>
+    .moderator-container {
+      padding: 100px 40px 40px;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .moderator-header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    .moderator-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 48px;
+      font-weight: 900;
+      background: linear-gradient(90deg, var(--neon-cyan), var(--neon-blue));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 10px;
+    }
+
+    .permission-notice {
+      background: rgba(0, 102, 255, 0.1);
+      border: 2px solid var(--neon-blue);
+      border-radius: 10px;
+      padding: 15px;
+      margin-bottom: 30px;
+      text-align: center;
+      color: var(--neon-blue);
+    }
+
+    .stats-simple {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+      margin-bottom: 40px;
+    }
+
+    .stat-box {
+      background: rgba(10, 14, 26, 0.8);
+      border: 2px solid var(--neon-cyan);
+      border-radius: 15px;
+      padding: 25px;
+      text-align: center;
+    }
+
+    .stat-number {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 42px;
+      font-weight: 900;
+      color: var(--neon-cyan);
+      margin-bottom: 10px;
+    }
+
+    .stat-label {
+      font-size: 14px;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+    }
+
+    .content-section {
+      background: rgba(10, 14, 26, 0.8);
+      border: 2px solid var(--neon-cyan);
+      border-radius: 15px;
+      padding: 30px;
+      margin-bottom: 30px;
+    }
+
+    .section-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 24px;
+      color: var(--neon-cyan);
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    .content-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px;
+      margin-bottom: 10px;
+      background: rgba(0, 0, 0, 0.3);
+      border-radius: 10px;
+      border: 1px solid rgba(0, 243, 255, 0.2);
+    }
+
+    .content-info h4 {
+      color: var(--neon-cyan);
+      margin: 0 0 5px 0;
+    }
+
+    .content-meta {
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+
+    .action-buttons {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-small {
+      padding: 8px 16px;
+      font-size: 12px;
+      border: 1px solid var(--neon-cyan);
+      background: transparent;
+      color: var(--neon-cyan);
+      cursor: pointer;
+      border-radius: 5px;
+      transition: all 0.3s ease;
+    }
+
+    .btn-small:hover {
+      background: var(--neon-cyan);
+      color: var(--dark-bg);
+    }
+
+    .btn-danger {
+      border-color: var(--neon-red);
+      color: var(--neon-red);
+    }
+
+    .btn-danger:hover {
+      background: var(--neon-red);
+    }
+  </style>
+</head>
+<body>
+  <div class="grid-background"></div>
+
+  <nav class="navbar">
+    <div class="logo" style="color: var(--neon-blue);">PROJECT YUKI</div>
+    <ul class="nav-links">
+      <li><a href="moderator.html">PANEL MODERADOR</a></li>
+      <li><a href="library.html">BIBLIOTECA</a></li>
+      <li><a href="#" onclick="logout()" style="color: var(--neon-red);">SALIR</a></li>
+    </ul>
+  </nav>
+
+  <div class="moderator-container">
+    <div class="moderator-header">
+      <h1 class="moderator-title">PANEL DE MODERACIÓN</h1>
+      <p style="color: var(--text-secondary); font-size: 18px;" id="modRole">Cargando...</p>
+    </div>
+
+    <div class="permission-notice">
+      ℹ️ <strong>Permisos de Moderador:</strong> Puedes aprobar/rechazar canciones y moderar contenido. 
+      No tienes acceso a gestión de usuarios ni configuración del sistema.
+    </div>
+
+    <!-- Estadísticas Limitadas -->
+    <div class="stats-simple">
+      <div class="stat-box">
+        <div class="stat-number" id="totalSongs">0</div>
+        <div class="stat-label">Canciones Totales</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-number" id="pendingSongs">0</div>
+        <div class="stat-label">Pendientes Revisión</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-number" id="totalMusicians">0</div>
+        <div class="stat-label">Músicos Activos</div>
+      </div>
+    </div>
+
+    <!-- Gestión de Contenido -->
+    <div class="content-section">
+      <h2 class="section-title">🎵 GESTIÓN DE CANCIONES</h2>
+      <div id="songsList">
+        <p style="text-align: center; color: var(--text-secondary);">Cargando canciones...</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = 'http://localhost:5000/api';
+    const userId = localStorage.getItem('userId');
+    const username = localStorage.getItem('username');
+    const userRole = localStorage.getItem('userRole');
+    const firstName = localStorage.getItem('firstName');
+
+    if (!userId || userRole !== 'Moderator') {
+      alert('Acceso denegado. Solo para moderadores.');
+      window.location.href = 'index.html';
+    }
+
+    document.getElementById('modRole').textContent = `${firstName || username} | Moderador`;
+
+    loadModeratorData();
+
+    async function loadModeratorData() {
+      try {
+        const songsRes = await fetch(`${API_URL}/songs/?role=${userRole}`);
+        const songs = await songsRes.json();
+
+        document.getElementById('totalSongs').textContent = songs.length;
+        document.getElementById('pendingSongs').textContent = '0'; // Implementar después
+
+        const usersRes = await fetch(`${API_URL}/users/musicians`);
+        const musicians = await usersRes.json();
+        document.getElementById('totalMusicians').textContent = musicians.length;
+
+        const songsList = document.getElementById('songsList');
+        songsList.innerHTML = '';
+
+        songs.forEach(song => {
+          songsList.innerHTML += `
+            <div class="content-item">
+              <div class="content-info">
+                <h4>${song.title}</h4>
+                <div class="content-meta">
+                  ${song.artist?.name || 'Desconocido'} • ${song.genre} • ${song.playCount || 0} plays
+                </div>
+              </div>
+              <div class="action-buttons">
+                <button class="btn-small" onclick="toggleVisibility(${song.id}, ${song.isVisible})">
+                  ${song.isVisible ? '👁️ Visible' : '🚫 Oculta'}
+                </button>
+                <button class="btn-small" onclick="editSong(${song.id})">✏️ Editar</button>
+              </div>
+            </div>
+          `;
+        });
+
+      } catch (err) {
+        console.error('Error:', err);
+      }
+    }
+
+    function toggleVisibility(songId, currentState) {
+      alert(`Cambiar visibilidad de canción ${songId} (En desarrollo)`);
+    }
+
+    function editSong(songId) {
+      alert(`Editar canción ${songId} (En desarrollo)`);
+    }
+
+    function logout() {
+      if (confirm('¿Estás seguro que deseas salir?')) {
+        localStorage.clear();
+        window.location.href = 'index.html';
+      }
+    }
+  </script>
+</body>
+</html>
