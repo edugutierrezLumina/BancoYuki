@@ -78,6 +78,9 @@ function displaySongs(songs) {
     // Verificar si el usuario puede editar esta canción
     const canEdit = userRole === 'Manager' || (userRole === 'Musician' && song.artist?.id == userId);
     
+    // Escapar comillas simples en el título para evitar errores de JavaScript
+    const safeSongTitle = song.title.replace(/'/g, "\\'");
+    
     songCard.innerHTML = `
       <div class="song-title">${song.title}</div>
       <div class="song-artist">
@@ -106,12 +109,12 @@ function displaySongs(songs) {
         <button class="btn btn-orange" onclick="toggleVisibility(${song.id}, ${song.isVisible})" style="width: 100%; margin-top: 8px; font-size: 12px; padding: 8px;">
           ${song.isVisible ? '👁️ Ocultar' : '🚫 Mostrar'}
         </button>
-        <button class="btn" onclick="deleteSong(${song.id}, '${song.title}')" style="width: 100%; margin-top: 8px; font-size: 12px; padding: 8px; background: var(--neon-red); border-color: var(--neon-red);">
+        <button class="btn" onclick="deleteSong(${song.id}, '${safeSongTitle}')" style="width: 100%; margin-top: 8px; font-size: 12px; padding: 8px; background: var(--neon-red); border-color: var(--neon-red);">
           🗑️ Eliminar
         </button>
       ` : ''}
       
-      <button class="play-button" onclick="playSong(${song.id}, '${song.title}')">
+      <button class="play-button" onclick="playSong(${song.id}, '${safeSongTitle}')">
         ▶
       </button>
     `;
@@ -185,6 +188,14 @@ async function deleteSong(songId, title) {
 // Función para reproducir canción
 async function playSong(songId, title) {
   try {
+    // Validar que songId existe
+    if (!songId) {
+      alert('Error: ID de canción no válido');
+      return;
+    }
+
+    console.log('Reproduciendo canción ID:', songId);
+
     // Registrar reproducción
     await fetch(`${API_URL}/songs/${songId}/play`, {
       method: 'POST',
@@ -196,7 +207,7 @@ async function playSong(songId, title) {
     localStorage.setItem('currentSongId', songId);
     localStorage.setItem('currentSongTitle', title);
 
-    // Redirigir al reproductor
+    // Redirigir al reproductor CON EL ID
     window.location.href = `player.html?id=${songId}`;
   } catch (err) {
     console.error('Error:', err);

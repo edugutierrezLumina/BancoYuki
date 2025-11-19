@@ -5,7 +5,6 @@
 function setupNavbar() {
   const userId = localStorage.getItem('userId');
   const userRole = localStorage.getItem('userRole');
-  const firstName = localStorage.getItem('firstName');
   
   if (!userId) return;
 
@@ -39,11 +38,19 @@ function setupNavbar() {
   // Actualizar los links del navbar
   const navLinks = navbar.querySelector('.nav-links');
   if (navLinks) {
-    navLinks.innerHTML = `
-      <li><a href="${panelUrl}">${panelText}</a></li>
-      <li><a href="library.html">BIBLIOTECA</a></li>
-      <li><a href="#" onclick="logout()" style="color: var(--neon-red);">SALIR</a></li>
-    `;
+    // Para Listener, solo mostrar BIBLIOTECA y SALIR (sin duplicar)
+    if (userRole === 'Listener') {
+      navLinks.innerHTML = `
+        <li><a href="library.html">BIBLIOTECA</a></li>
+        <li><a href="#" onclick="logout()" style="color: var(--neon-red);">SALIR</a></li>
+      `;
+    } else {
+      navLinks.innerHTML = `
+        <li><a href="${panelUrl}">${panelText}</a></li>
+        <li><a href="library.html">BIBLIOTECA</a></li>
+        <li><a href="#" onclick="logout()" style="color: var(--neon-red);">SALIR</a></li>
+      `;
+    }
   }
 }
 
